@@ -1,6 +1,6 @@
 # 敲门声 · 小小说合集
 
-[在线阅读](https://deepshawn.github.io/MiniStory/) · [从封面开始](https://deepshawn.github.io/MiniStory/#p=1) · [原版 PDF](Knock.pdf)
+[在线阅读](https://deepshawn.github.io/MiniStory/) · [从封面开始](https://deepshawn.github.io/MiniStory/#p=1) · [阅读二维码](knock-qr.png) · [原版 PDF](Knock.pdf)
 
 本书由武汉大学附属中学 2028 届 1 班、2 班共同创作。网站以仓库中的 `Knock.pdf` 为唯一书稿来源，保留全部 116 页。
 
@@ -11,7 +11,7 @@
 
 ## 开发与发布
 
-这是一个纯静态网站。运行 `python -m http.server 8765` 并打开 <http://localhost:8765/> 即可测试。GitHub Pages 从 `main` 分支根目录发布，无须配置密钥或后端。
+这是一个纯静态网站。运行 `python -m http.server 8765` 并打开 <http://localhost:8765/> 即可测试。GitHub Pages 从 `gh-pages` 分支根目录发布。更新 `main` 并测试后，用 `git push origin main:gh-pages` 同步发布分支。
 
 `book/` 已包含生成的书页、文本、目录和跳转坐标。若同版 PDF 修订，可按 `tools/extract.py` 开头的说明重新生成。若页数、字体或版式变化，还需调整脚本中的页码与分栏规则并复核正文。
 

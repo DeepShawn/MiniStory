@@ -93,9 +93,12 @@ function go(page, at=0, dir=0, centerZoom=false) {
     while (data.body[end+1] && chapterAt(end+1) === chapter) end++
     flow = layout(chapter, data.body, end)
     document.querySelector('main').style.setProperty('--arrow-gap', Math.min(stage.clientWidth/2-60, $('reader').offsetWidth/2+46)+'px')
-    column = flow.indexOf({page, at: Number.isFinite(at) && at >= 0 ? at : 0})
-    if (dir < 0) column = flow.starts.length - 1
-    showColumn(column)
+    // Keep the requested character anchored while the page boundaries move.
+    // Otherwise resizing or dragging the font slider can rewind the story.
+    const length = data.body[page]?.reduce((sum, run) => sum + run[1].length, 0) || 0
+    const anchor = {page, at: Number.isInteger(at) && at >= 0 && at < length ? at : 0}
+    if (dir < 0) showColumn(flow.starts.length - 1)
+    else showColumn(flow.indexOf(anchor), anchor)
   } else {
     pos = {page,at:0,ink}
     pages = spread(page,total,ink)
@@ -103,10 +106,10 @@ function go(page, at=0, dir=0, centerZoom=false) {
     update()
   }
 }
-function showColumn(index) {
+function showColumn(index, anchor = flow.starts[index]) {
   column = index
   flow.show(index)
-  pos = {...flow.starts[column],ink}
+  pos = {...anchor,ink}
   pages = [pos.page]
   update()
 }
@@ -116,7 +119,7 @@ function turn(dir) {
     showColumn(column+dir)
     return
   }
-  const page = dir < 0 ? pages[0]-1 : (flow?.end ?? pages.at(-1))+1
+  const page = dir < 0 ? (flow?.starts[0].page ?? pages[0])-1 : (flow?.end ?? pages.at(-1))+1
   go(spread(page,total,ink)[0],0,dir)
 }
 function jump(page) {
@@ -363,18 +366,25 @@ stage.onpointermove = e => {
   stage.scrollLeft = gesture.left + gesture.x - e.clientX
   stage.scrollTop = gesture.top + gesture.y - e.clientY
 }
+// Suppress inertial scrolling after a swipe without interfering with zoom.
+stage.addEventListener('touchmove', e => {
+  if (gesture && zoom <= 100 && e.cancelable && e.touches.length === 1 &&
+      Math.abs(e.touches[0].clientX - gesture.x) > 8) e.preventDefault()
+}, {passive:false})
 stage.onpointercancel = () => { gesture = null }
 stage.onpointerup = e => {
   if (!gesture) return
+  // Let the touched leaf receive touchend before replacing its DOM node.
+  const flip = dir => e.pointerType === 'touch' ? requestAnimationFrame(() => turn(dir)) : turn(dir)
   const dx = e.clientX-gesture.x, dy = e.clientY-gesture.y
   gesture = null
   if (zoom > 100 || window.visualViewport?.scale > 1.05) return
   if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)*1.3) {
-    turn(dx < 0 ? 1 : -1)
+    flip(dx < 0 ? 1 : -1)
   } else if (Math.hypot(dx,dy) < 8 && !window.getSelection().toString()) {
     const x = e.clientX/stage.clientWidth
     if (flow && x > .3 && x < .7) return
-    turn(pages[0] === 1 || (pages.at(-1) !== total && x > (mobile.matches ? .32 : .5)) ? 1 : -1)
+    flip(pages[0] === 1 || (pages.at(-1) !== total && x > (mobile.matches ? .32 : .5)) ? 1 : -1)
   }
 }
 
