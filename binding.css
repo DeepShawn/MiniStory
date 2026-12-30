@@ -1,0 +1,168 @@
+#desk {
+  min-width: 100%; min-height: 100%; display: grid;
+  place-items: center; position: relative; user-select: none;
+}
+#book { cursor: pointer; touch-action: pinch-zoom; isolation: isolate }
+#book:empty { display: none }
+#book.zoomed { cursor: grab; touch-action: pan-x pan-y pinch-zoom }
+#book.zoomed:active, #desk.turning #book { cursor: grabbing }
+.volume { position: relative; display: flex }
+.folio { position: relative; flex: 1; height: 100%; min-width: 0; isolation: isolate }
+.leaf { position: absolute; inset: 0; background: #fffef9 }
+.leaf img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none }
+body[data-mode="ink"] .leaf { box-shadow: 0 3px 12px #34231022 }
+body[data-mode="paper"] .folio {
+  --edge: calc(var(--depth) * var(--unit));
+  --lip: calc(.67 * var(--unit));
+  --round: calc(.85 * var(--unit));
+  --drop: calc(1.62 * var(--unit));
+}
+body[data-mode="paper"] .folio::before,
+body[data-mode="paper"] .folio::after,
+body[data-mode="paper"] .leaf::after {
+  content: ""; position: absolute; pointer-events: none;
+}
+body[data-mode="paper"] .leaf::after { inset: 0 }
+body[data-mode="paper"] .folio::before {
+  z-index: -2;
+  inset: 0 calc(-1 * (var(--edge) + var(--lip))) calc(-1 * (var(--drop) + var(--lip))) 0;
+  border-radius: 0 var(--round) var(--round) 0;
+  background: linear-gradient(#21554a 0%, #0f362f 83%, #214d40 98.7%, #19382f 99.8%);
+  box-shadow: 0 1px 0 #102c23, 1px 2px 1px #120c0573, 3px 5px 7px #2a170a54,
+              9px 14px 20px #2c150b30, 15px 25px 40px #39230d23;
+}
+body[data-mode="paper"] .folio::after {
+  z-index: -1;
+  inset: .9% calc(-1 * var(--edge)) calc(-1 * var(--drop)) 0;
+  border-radius: 0 4px 3px 0;
+  background:
+    linear-gradient(to right,transparent 98%, #29170130),
+    linear-gradient(180deg,#4e402140,transparent 7%,#fbf6d912 55%,#43300f25 98%,#2f24124f),
+    repeating-linear-gradient(0deg,#eeeada,#faf7eb 1px,#d1c8b6 1.8px,#e3ded0 2.3px,#ada493 3.1px)
+      left bottom/100% calc(1.05 * var(--drop) + 7px) no-repeat,
+    repeating-linear-gradient(90deg, #c2bbab, #f6f2e6 1px, #a19783 1.8px, #eeeada 2.5px, #e7e1cb 3px);
+  box-shadow: inset -1px -1px #301b0750, 1px 1px 2px #1309008a;
+}
+
+/* Cloth binding and the small recessed joint beside the spine. */
+.volume.front:not(.zoomed), .volume.back:not(.zoomed) {
+  transform: perspective(1900px) rotateX(5deg) rotateY(-5deg) rotateZ(-2deg);
+}
+.volume.back:not(.zoomed) {
+  transform: perspective(1900px) rotateX(5deg) rotateY(5deg) rotateZ(2deg);
+}
+body[data-mode="paper"] .folio:is(.front,.back)::before {
+  inset: 1.6% calc(-.92 * var(--edge)) calc(-1.05 * var(--edge)) -.4%;
+  border-radius: var(--round);
+  box-shadow:
+    0 1px 0 #112c24, 1px 3px 3px #23160978, 5px 8px 12px #29130247,
+    12px 20px 24px #331b0940, 26px 34px 52px #331b0930;
+}
+body[data-mode="paper"] .folio:is(.front,.back)::after {
+  inset: 1.2% calc(-.63 * var(--edge)) calc(-.76 * var(--edge)) 1%;
+  border-radius: 0 1px 4px 0;
+  background:
+    linear-gradient(90deg,#11332b 0,#2e5648 1%,#164236 2%, transparent 6%,#25160009 98%,#150e0852 100%),
+    linear-gradient(174deg, #f3eddd2e, transparent 60%,#4d31164d),
+    repeating-linear-gradient(0deg,#c9c3b3,#e2dbca 1px,#b5ae9f 1.7px,#fff9ea 2px,#f7f5de 3px)
+      left bottom/100% var(--edge) no-repeat,
+    repeating-linear-gradient(90deg, #c0b6a3, #fff8ef 1px, #ddd5c7 2px,#93887a 2.6px);
+  box-shadow: 0 2px 4px #050d0966, inset -1px -1px 2px #17120277;
+}
+.folio:is(.front,.back) .leaf {
+  overflow: hidden;
+  border-radius: calc(var(--unit)*1.7) var(--round) var(--round) calc(var(--unit)*1.7);
+  box-shadow: 0 0 0 .7px #0b3027, 1px 2px 0 #12382c, 2px 4px 4px #040e0db0;
+}
+.folio:is(.front,.back) .leaf::after {
+  background:
+    linear-gradient(90deg,#051008a3, #13342460 .5%, #effffe38 1.35%, #ffffff1c 2.1%, #0002 3.6%, #040e0970 4.05%, #0003 4.5%, #fffeec26 5.15%, transparent 6.6%),
+    linear-gradient(139deg,#fffceb20,transparent 38%, #1b0c040f 95%);
+  box-shadow: inset 1px 1px 2px #fff8, inset 0 -2px 3px #0004, inset -1px 0 2px #fff5;
+}
+body[data-mode="paper"] .folio.back::before { left: calc(-.92 * var(--edge)); right: -.4% }
+body[data-mode="paper"] .folio.back::after { right: 1%; left: calc(-.63 * var(--edge)); transform: scaleX(-1) }
+.folio.back .leaf::after { transform: scaleX(-1) }
+.folio.back .leaf { border-radius: var(--round) calc(var(--unit)*1.65) calc(var(--unit)*1.65) var(--round) }
+
+/* A gently bowed text block, with stacked edges proportional to the page count. */
+body[data-mode="paper"] .folio.left::after,
+body[data-mode="paper"] .folio.left::before {
+  right: 0; left: calc(-1 * var(--edge)); transform: scaleX(-1);
+}
+body[data-mode="paper"] .folio.left::before {
+  left: calc(-1 * (var(--edge) + var(--lip)));
+  box-shadow: -1px 2px 0 #102c23,-1px 2px 1px #120c0573,-2px 5px 7px #2a170a4d,
+    -4px 14px 20px #2c150b30,-10px 25px 38px #39230d23;
+}
+body[data-mode="paper"] .folio:is(.left,.right)::before { top: .5% }
+.left .leaf { clip-path: url(#cutL) }
+.right .leaf { clip-path: url(#cutR) }
+.folio:is(.left,.right) .leaf::after {
+  background:
+    linear-gradient(90deg, #25170525, #fff6c409 .8%, transparent 4%, #442e0f08 64%, #f2e9c805 80%, #fffcf124 89%, #4627010e 93%, #2f1a073e 98%, #23120570 99.7%, #190e03a6),
+    linear-gradient(168deg, #fffbe810, #f2dba218);
+}
+.right .leaf::after { transform: scaleX(-1) }
+body[data-mode="paper"] .folio.solo::before { left: -.85%; top: -.35% }
+body[data-mode="paper"] .folio.solo::after { top: .5% }
+.solo .leaf { overflow: hidden; border-radius: 2px }
+.solo .leaf::after { background: linear-gradient(90deg,#1e120375, #22160328 2.4%, #fffeec12 7%, transparent 16%, #e6c3880d 96%, #150d0126) }
+.volume.spread:not(.hinged)::before {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(-2.65 * var(--unit)); width: calc(4.4 * var(--unit)); height: calc(2.85 * var(--unit)); z-index: 1;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(90deg, #0003, transparent 40%, #0002),
+    repeating-linear-gradient(90deg,#d4b883,#e5d5ad 2px,#34453b 2px,#34453b 4px);
+  border-bottom: calc(.7 * var(--unit)) solid #16372e;
+  clip-path: polygon(0 18%,50% 42%,100% 18%,100% 100%,0 100%);
+  box-shadow: 0 1px 2px #221d1a;
+  pointer-events: none;
+}
+.volume.marked::after {
+  content: ""; position: absolute; right: 9%; top: -.4%; height: 10%;
+  width: calc(5.4 * var(--unit)); pointer-events: none;
+  background: repeating-linear-gradient(0deg,#34140026 0px,transparent 1px,transparent 2px),
+    linear-gradient(90deg,#76260f,#c25433 10%,#bd4425 45%,#aa3923 90%,#68220c);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);
+}
+
+/* The moving sheet sits above the two exposed pages. */
+.motion {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  pointer-events: none; perspective-origin: center; touch-action: none;
+}
+.hinged .under { flex: 0 0 50% }
+.hinged.single .under { flex-basis: 100% }
+.board .folio { filter: brightness(calc(1 - var(--shade, 0))); will-change: transform }
+.hinged .under .leaf { filter: brightness(calc(1 - var(--shade,0))) }
+.hinged .cast {
+  position: absolute; inset: 0 0 0 50%; transform-origin: left; z-index: 1;
+  background: #211307; filter: blur(calc(var(--unit) * 3.3));
+}
+.hinged .cast.reverse { inset: 0 50% 0 0; transform-origin: right }
+.single .cast { inset: 0 }
+@media (min-width:721px) {
+  main:has(.case-turn) .arrow { opacity: 0; pointer-events: none }
+}
+footer { position: relative }
+@media (max-width:720px) { footer { position: static } }
+
+.board {
+  position: absolute; inset: 0 0 0 50%; transform-origin: left;
+  transform-style: preserve-3d; z-index: 2;
+}
+.board.reverse { inset: 0 50% 0 0; transform-origin: right }
+.single .board { inset: 0 }
+.board .folio { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden }
+.board .folio + .folio { transform: rotateY(180deg) }
+.hinged .board .folio + .folio { box-shadow: 0 0 0 2px #1b4236, 0 2px 1px #132f28 }
+body[data-mode="paper"] .board .folio::before,
+body[data-mode="paper"] .board .folio::after { display: none }
+.curl { z-index: 2; position: absolute; width: 110%; height: 125%; left: -5%; top: -12.5%; pointer-events: none }
+.single .curl { width: 220% }
+.curl-prev .curl { left: -10%; clip-path: inset(0 49% 0 0) }
+.curl-next .curl { left: -110%; clip-path: inset(0 0 0 49%) }
+@media (max-width: 720px) {
+  .folio.solo { --depth: 2.1 !important }
+}

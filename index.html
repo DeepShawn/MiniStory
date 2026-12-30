@@ -7,10 +7,11 @@
   <meta name="description" content="翻开《敲门声》，阅读武汉大学附属中学 2028 届 1 班、2 班同学创作的二十四篇小小说。">
   <title>敲门声 · 小小说合集</title>
   <link rel="icon" href="logo.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="binding.css">
   <link rel="preload" href="book/contents.json" as="fetch" crossorigin>
   <script defer src="vendor/qrcode.js"></script>
-  <script type="module" src="reader.js"></script>
+  <script type="module" src="reader.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -19,73 +20,74 @@
       <strong>敲门声</strong><span>小小说合集</span>
     </button>
     <nav aria-label="阅读模式">
-      <button id="paper" aria-pressed="true" aria-label="仿真翻页"><svg><use href="vendor/icons.svg#book-open"/></svg>仿真<span>翻页</span></button>
-      <button id="ink" aria-pressed="false" aria-label="电子阅读"><svg><use href="vendor/icons.svg#tablet"/></svg>电子<span>阅读</span></button>
+      <button id="paper" aria-pressed="true" aria-label="仿真翻页"><svg><use href="vendor/icons.svg?v=2#book-open"/></svg>仿真<span>翻页</span></button>
+      <button id="ink" aria-pressed="false" aria-label="电子阅读"><svg><use href="vendor/icons.svg?v=2#tablet"/></svg>电子<span>阅读</span></button>
     </nav>
     <div class="tools">
-      <button id="mark" title="添加书签"><svg><use href="vendor/icons.svg#bookmark"/></svg></button>
-      <button id="full" title="全屏阅读"><svg><use href="vendor/icons.svg#maximize"/></svg></button>
-      <button id="share" aria-label="扫码阅读"><svg><use href="vendor/icons.svg#qr-code"/></svg><span>扫码阅读</span></button>
+      <button id="sound" title="开启翻书声" aria-pressed="false"><svg><use href="vendor/icons.svg?v=2#volume-x"/></svg></button>
+      <button id="mark" title="添加书签"><svg><use href="vendor/icons.svg?v=2#bookmark"/></svg></button>
+      <button id="full" title="全屏阅读"><svg><use href="vendor/icons.svg?v=2#maximize"/></svg></button>
+      <button id="share" aria-label="扫码阅读"><svg><use href="vendor/icons.svg?v=2#qr-code"/></svg><span>扫码阅读</span></button>
     </div>
   </header>
 
   <main>
     <div id="caption"></div>
     <div id="stage">
-      <div id="desk"><div id="book" role="group" aria-label="原版书页"></div></div>
+      <div id="desk"><div id="book" role="group" aria-label="原版书页，可拖动页角或使用左右方向键翻页"></div></div>
       <article id="reader" hidden>
         <div id="running"><span></span><span></span></div>
         <div id="viewport"><div id="columns"></div></div>
       </article>
       <div id="loading">正在打开《敲门声》…</div>
     </div>
-    <button class="arrow" id="prev" title="上一页（←）" aria-label="上一页"><svg><use href="vendor/icons.svg#chevron-left"/></svg></button>
-    <button class="arrow" id="next" title="下一页（→）" aria-label="下一页"><svg><use href="vendor/icons.svg#chevron-right"/></svg></button>
+    <button class="arrow" id="prev" title="上一页（←）" aria-label="上一页"><svg><use href="vendor/icons.svg?v=2#chevron-left"/></svg></button>
+    <button class="arrow" id="next" title="下一页（→）" aria-label="下一页"><svg><use href="vendor/icons.svg?v=2#chevron-right"/></svg></button>
   </main>
 
   <footer>
     <div class="controls">
-      <button id="toc" title="目录与书签"><svg><use href="vendor/icons.svg#list"/></svg>目录</button>
+      <button id="toc" title="目录与书签"><svg><use href="vendor/icons.svg?v=2#list"/></svg>目录</button>
       <div class="separator"></div>
       <div class="track">
-        <input type="range" min="1" max="116" value="12" id="progress" aria-label="阅读进度">
+        <input type="range" min="1" max="116" value="1" id="progress" aria-label="阅读进度">
         <output id="hint" for="progress" hidden></output>
       </div>
       <button id="count" title="跳转至指定页码"><b></b><span>/</span><span id="total"></span></button>
       <div class="separator"></div>
       <div id="zoom">
-        <button id="less" title="缩小"><svg><use href="vendor/icons.svg#minus"/></svg></button>
+        <button id="less" title="缩小"><svg><use href="vendor/icons.svg?v=2#minus"/></svg></button>
         <button id="percent" title="恢复原始缩放">100%</button>
-        <button id="more" title="放大"><svg><use href="vendor/icons.svg#plus"/></svg></button>
+        <button id="more" title="放大"><svg><use href="vendor/icons.svg?v=2#plus"/></svg></button>
       </div>
-      <button id="mobileZoom" title="调整缩放"><svg><use href="vendor/icons.svg#zoom-in"/></svg></button>
-      <button id="settings" title="阅读设置" hidden><svg><use href="vendor/icons.svg#settings-2"/></svg><span>阅读设置</span></button>
+      <button id="mobileZoom" title="调整缩放"><svg><use href="vendor/icons.svg?v=2#zoom-in"/></svg></button>
+      <button id="settings" title="阅读设置" hidden><svg><use href="vendor/icons.svg?v=2#settings-2"/></svg><span>阅读设置</span></button>
     </div>
   </footer>
 
   <dialog id="library" aria-labelledby="libTitle">
-    <button class="close" title="关闭"><svg><use href="vendor/icons.svg#x"/></svg></button>
+    <button class="close" title="关闭"><svg><use href="vendor/icons.svg?v=2#x"/></svg></button>
     <h2 id="libTitle">敲门声</h2>
     <div class="tabs"><button id="listTab">目录</button><button id="marksTab">书签</button></div>
-    <label id="filter"><svg><use href="vendor/icons.svg#search"/></svg><input type="search" id="search" placeholder="搜索篇名或作者" aria-label="搜索篇名或作者"></label>
+    <label id="filter"><svg><use href="vendor/icons.svg?v=2#search"/></svg><input type="search" id="search" placeholder="搜索篇名或作者" aria-label="搜索篇名或作者"></label>
     <div id="entries"></div>
   </dialog>
 
   <dialog id="sharing" aria-labelledby="shareTitle">
-    <button class="close" title="关闭"><svg><use href="vendor/icons.svg#x"/></svg></button>
+    <button class="close" title="关闭"><svg><use href="vendor/icons.svg?v=2#x"/></svg></button>
     <h2 id="shareTitle">扫码阅读</h2>
     <div class="switch"><button id="current">当前进度</button><button id="start">从封面开始</button></div>
     <canvas id="qr" role="img" aria-label="阅读二维码"></canvas>
     <p id="location"></p>
     <div class="row">
-      <button id="copy"><svg><use href="vendor/icons.svg#copy"/></svg>复制链接</button>
-      <a id="save"><svg><use href="vendor/icons.svg#download"/></svg>保存二维码</a>
+      <button id="copy"><svg><use href="vendor/icons.svg?v=2#copy"/></svg>复制链接</button>
+      <a id="save"><svg><use href="vendor/icons.svg?v=2#download"/></svg>保存二维码</a>
     </div>
     <input readonly id="shareURL" aria-label="阅读链接" hidden>
   </dialog>
 
   <dialog id="format" aria-labelledby="formatTitle">
-    <button class="close" title="关闭"><svg><use href="vendor/icons.svg#x"/></svg></button>
+    <button class="close" title="关闭"><svg><use href="vendor/icons.svg?v=2#x"/></svg></button>
     <h2 id="formatTitle">阅读设置</h2>
     <div class="row"><label for="fontSize">字号</label><input id="fontSize" type="range" min="14" max="32" step="1"><output for="fontSize" id="sizeValue"></output></div>
     <div class="row"><span>字体</span><button data-font="serif">宋体</button><button data-font="sans">黑体</button></div>
@@ -94,7 +96,7 @@
   </dialog>
 
   <dialog id="jump" aria-labelledby="jumpTitle">
-    <button class="close" title="关闭"><svg><use href="vendor/icons.svg#x"/></svg></button>
+    <button class="close" title="关闭"><svg><use href="vendor/icons.svg?v=2#x"/></svg></button>
     <h2 id="jumpTitle">跳转页码</h2>
     <form class="row">
       <input type="number" required min="1" max="116" id="pageNumber" aria-label="原书页码" autofocus>

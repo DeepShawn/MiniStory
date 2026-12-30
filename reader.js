@@ -1,5 +1,5 @@
 import {layout} from './text.js'
-import {spread, drawPaper} from './paper.js'
+import {spread, drawPaper, pull, release, stopTurn} from './paper.js?v=2'
 
 const $ = id => document.getElementById(id)
 const storage = 'MiniStory:Knock:'
@@ -53,7 +53,7 @@ function linkTo({page,at,ink}) {
 }
 function restore() {
   const params = new URLSearchParams(location.hash.slice(1))
-  const saved = load('position', {page:12})
+  const saved = load('position', {page:1})
   const page = Number(params.get('p'))
   const target = Number.isInteger(page) && page >= 1 && page <= total
     ? {page, ink:params.get('mode') === 'ink', at:Number(params.get('at'))} : saved
@@ -89,6 +89,7 @@ function go(page, at=0, dir=0, centerZoom=false) {
   $('caption').hidden = textual || zoom > 100 || stage.clientHeight - (stage.clientWidth-38)/.705 < 105
   flow = null
   if (textual) {
+    stopTurn()
     let end = chapter.page + (chapter.author ? 1 : 0)
     while (data.body[end+1] && chapterAt(end+1) === chapter) end++
     flow = layout(chapter, data.body, end)
@@ -145,6 +146,7 @@ function update() {
     ? chapterAt(m.page) === chapterAt(pos.page) && m.page <= flow.end && flow.indexOf(m) === column
     : pages.includes(m.page))
   pressed($('mark'),currentMark !== -1)
+  $('book').classList.toggle('marked',currentMark !== -1 && !ink)
   $('mark').title = currentMark === -1 ? '添加书签' : '移除书签'
   save('position',pos)
   history.replaceState(null,'',linkTo(pos))
@@ -172,7 +174,7 @@ $('full').onclick = async () => {
 }
 document.onfullscreenchange = () => {
   const full = document.fullscreenElement
-  $('full').querySelector('use').setAttribute('href','vendor/icons.svg#' + (full ? 'minimize' : 'maximize'))
+  $('full').querySelector('use').setAttribute('href','vendor/icons.svg?v=2#' + (full ? 'minimize' : 'maximize'))
   $('full').title = full ? '退出全屏' : '全屏阅读'
 }
 progress.oninput = () => {
@@ -265,7 +267,7 @@ function list(bookmarks=false) {
       const remove = document.createElement('button')
       remove.className = 'remove'
       remove.title = '删除书签'
-      remove.innerHTML = '<svg><use href="vendor/icons.svg#trash-2"/></svg>'
+      remove.innerHTML = '<svg><use href="vendor/icons.svg?v=2#trash-2"/></svg>'
       remove.onclick = () => {
         marks.splice(i,1)
         save('marks',marks)
@@ -356,38 +358,57 @@ window.addEventListener('keydown', e => {
 })
 
 let gesture
+function abortGesture() {
+  gesture = null
+  release()
+}
 stage.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) { gesture = null; return }
-  gesture = {x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop}
-  if (zoom > 100 && e.pointerType === 'mouse') stage.setPointerCapture(e.pointerId)
+  if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) { abortGesture(); return }
+  gesture = {x:e.clientX, y:e.clientY, left:stage.scrollLeft, top:stage.scrollTop, time:e.timeStamp, progress:0}
+  if (!ink || zoom > 100) stage.setPointerCapture(e.pointerId)
 }
 stage.onpointermove = e => {
-  if (!gesture || zoom <= 100 || e.pointerType !== 'mouse') return
-  stage.scrollLeft = gesture.left + gesture.x - e.clientX
-  stage.scrollTop = gesture.top + gesture.y - e.clientY
+  if (!gesture) return
+  const dx = e.clientX-gesture.x, dy = e.clientY-gesture.y
+  if (zoom > 100 && e.pointerType === 'mouse') {
+    stage.scrollLeft = gesture.left - dx
+    stage.scrollTop = gesture.top - dy
+  } else if (!ink && zoom <= 100 && (gesture.side || (Math.abs(dx) > 6 && Math.abs(dx) > .7*Math.abs(dy)))) {
+    gesture.side ||= dx < 0 ? 1 : -1
+    gesture.progress = pull(gesture.side, -dx*gesture.side, gesture.y, dy)
+  }
 }
 // Suppress inertial scrolling after a swipe without interfering with zoom.
 stage.addEventListener('touchmove', e => {
   if (gesture && zoom <= 100 && e.cancelable && e.touches.length === 1 &&
       Math.abs(e.touches[0].clientX - gesture.x) > 8) e.preventDefault()
 }, {passive:false})
-stage.onpointercancel = () => { gesture = null }
+stage.onpointercancel = abortGesture
+stage.onlostpointercapture = () => { if (gesture) abortGesture() }
+window.addEventListener('blur',abortGesture)
 stage.onpointerup = e => {
   if (!gesture) return
-  // Let the touched leaf receive touchend before replacing its DOM node.
-  const flip = dir => e.pointerType === 'touch' ? requestAnimationFrame(() => turn(dir)) : turn(dir)
-  const dx = e.clientX-gesture.x, dy = e.clientY-gesture.y
+  const {x,y,time,side,progress:amount} = gesture
   gesture = null
-  if (zoom > 100 || window.visualViewport?.scale > 1.05) return
-  if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)*1.3) {
-    flip(dx < 0 ? 1 : -1)
-  } else if (Math.hypot(dx,dy) < 8 && !window.getSelection().toString()) {
-    const x = e.clientX/stage.clientWidth
-    if (flow && x > .3 && x < .7) return
-    flip(pages[0] === 1 || (pages.at(-1) !== total && x > (mobile.matches ? .32 : .5)) ? 1 : -1)
+  const dx = e.clientX-x, dy = e.clientY-y
+  if (zoom > 100 || window.visualViewport?.scale > 1.05) { release(); return }
+  const flip = dir => {
+    if ($(dir < 0 ? 'prev':'next').disabled) { release(); return }
+    if (e.pointerType === 'touch') requestAnimationFrame(() => turn(dir))
+    else turn(dir)
   }
+  if (side && amount) {
+    const flick = -side*dx > 38 && e.timeStamp-time < 330
+    if (amount >= .28 || flick) flip(side)
+    else release()
+  } else if (!side && Math.hypot(dx,dy)<8 && !window.getSelection().toString()) {
+    const where = x/stage.clientWidth
+    if (flow && where > .3 && where < .7) return
+    flip(pages[0] === 1 || (pages.at(-1) !== total && where > (mobile.matches ? .32 : .5)) ? 1 : -1)
+  } else if (Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)*1.3 && (!side || dx*side<0)) {
+    flip(dx < 0 ? 1 : -1)
+  } else release()
 }
-
 let frame
 const resize = new ResizeObserver(() => {
   cancelAnimationFrame(frame)
